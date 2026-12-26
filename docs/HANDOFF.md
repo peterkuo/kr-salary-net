@@ -35,7 +35,7 @@
 
 ## 共用測試清單與 GitHub 公開目錄
 
-- 公開目錄投遞：已設定為透過 `publish-app.mjs kr-salary-net --publish --queue` 排入 `webApps` 佇列（並註記 `KR` / `data-region="KR"`）。
+- **公開目錄投遞**：已透過 `publish-app.mjs kr-salary-net --publish --queue` 排入 `webApps` 佇列（`directory_queue` id `#215`，`status: pending`，標記為 **(A) 類硬地區限定 `data-region="KR"`**、`Beta`）。待 `webApps` 專屬窗口 `directory-queue.mjs flush` 統一收錄。
 - `tools/directory-names.json` 18 語系已填妥並通過 `validateDirectoryNames`。
 
 ## 本機預覽、測試、建置及發布指令
@@ -56,8 +56,10 @@ node tools/publish-app.mjs kr-salary-net --publish --queue
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-- 儲存庫：`peterkuo/kr-salary-net`（Public，主分支 `main`，Pages 來源 `main /`）
-- 正式網址：`https://peterkuo.github.io/kr-salary-net/`
+- **儲存庫**：`peterkuo/kr-salary-net`（Public，主分支 `main`，Pages 來源 `main /`）
+- **正式網址**：`https://peterkuo.github.io/kr-salary-net/`
+- **Pages 線上驗收（2026-12-26）**：已部署成功（`status: built`、`deployment 8858224982` `state: success`），線上 `version.js` 回應 `HTTP 200`（`const RELEASE = 'v001';`）、首頁 `HTTP 200`。
+- **上線核對提交**：`8389c7f9989d8495434cda09a65dee16b97ec891`（交付版首發提交；後續僅文件更新不升版）。
 
 ## 已測項目與結果、實機待測項目
 
