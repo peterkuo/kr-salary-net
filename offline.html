@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="South Korea net salary and 4 major insurances calculator (National Pension, Health, Long-Term Care, Employment, Income Tax, 200k KRW tax-free meal allowance) — 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Korea Net Salary & 4-Insurance Calculator">
+  <meta property="og:description" content="Breaks down Korean National Pension, Health, Long-Term Care, Employment Insurance, income tax, and 200k KRW tax-free meal allowance locally on-device.">
+  <title>Korea Net Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eeece3;
+  --ink: #242c27;
+  --ink-soft: #5b665f;
+  --accent: #345747;
+  --accent-strong: #274437;
+  --accent-soft: #e3ebe6;
+  --ins-color: #5c7a6b;
+  --tax-color: #9e6b43;
+  --line: #dfddd3;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(36px, 5svh, 60px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 62rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.title-group strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  user-select: text;
+}
+.by-author { color: var(--ink-soft) }
+.region-badge {
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+}
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px }
+
+#help {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #f6e7e4;
+  color: #6b2419;
+  border: 1px solid #dfb7b0;
+}
+.error-banner[hidden] { display: none }
+.error-banner button {
+  background: #6b2419;
+  color: #fff;
+  padding: 6px 12px;
+  min-height: 36px;
+}
+
+.workspace {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 820px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .input-card { grid-column: 1; grid-row: 1 / span 2 }
+  .hero-card { grid-column: 2; grid-row: 1 }
+  .breakdown-card { grid-column: 2; grid-row: 2 }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.hero-card {
+  display: grid;
+  gap: 10px;
+  background: linear-gradient(180deg, #fffef9 0%, #f9f7f0 100%);
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.label-muted {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pill-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.hero-number {
+  font-size: clamp(1.85rem, 6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.hero-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.mini-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mini-stat span {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-stat strong {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ratio-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-alt);
+  gap: 2px;
+}
+.seg-net { background: var(--accent); transition: width 0.2s ease }
+.seg-ins { background: var(--ins-color); transition: width 0.2s ease }
+.seg-tax { background: var(--tax-color); transition: width 0.2s ease }
+.ratio-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.ratio-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-net { background: var(--accent) }
+.dot-ins { background: var(--ins-color) }
+.dot-tax { background: var(--tax-color) }
+
+.input-card {
+  display: grid;
+  gap: 16px;
+}
+.seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.segmented {
+  display: inline-flex;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 11px;
+  gap: 3px;
+}
+.seg-btn {
+  background: transparent;
+  padding: 8px 14px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-radius: 9px;
+}
+.seg-btn.is-active {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow: 0 1px 3px #0001;
+}
+.toggle-chip {
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.toggle-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.toggle-chip[hidden] { display: none }
+
+.field-block {
+  display: grid;
+  gap: 8px;
+}
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field-head label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.unit-hint {
+  font-size: 0.84rem;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 12px;
+  min-height: 50px;
+  gap: 8px;
+}
+.input-wrap:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.input-wrap input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  border: 0;
+  background: transparent;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 0;
+  outline: none;
+}
+.input-wrap-compact { min-height: 44px }
+.input-wrap-compact input { font-size: 1.05rem }
+.currency-suffix {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.preset-btn {
+  background: var(--surface-alt);
+  padding: 8px 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.preset-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.mini-toggles {
+  display: flex;
+  gap: 6px;
+}
+.chip-btn {
+  background: var(--surface-alt);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 44px;
+}
+.chip-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.stepper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 380px) {
+  .stepper-grid { grid-template-columns: 1fr }
+}
+.stepper-card {
+  display: grid;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+.stepper-label {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.stepper-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.stepper-ctrl button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 1.2rem;
+  font-weight: 600;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.stepper-ctrl button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.stepper-ctrl output {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: center;
+}
+
+.breakdown-card {
+  display: grid;
+  gap: 12px;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.tax-base-meta {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.ledger li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.ledger li:first-child { border-top: 0 }
+.ledger li.sep { border-top: 1.5px dashed var(--line) }
+.ledger li.total-row {
+  border-top: 1.5px solid var(--ink);
+  font-weight: 700;
+  padding-top: 10px;
+}
+.item-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.rate-note {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.amt {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.action-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.action-bar svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.btn-primary {
+  flex: 1 1 9rem;
+  background: var(--accent);
+  color: #fff;
+}
+.btn-secondary {
+  flex: 1 1 6.5rem;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+  border-radius: 11px;
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem }
+.dialog-head #close { background: var(--surface-alt) }
+.dialog-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.dialog-section h3 { margin: 0; font-size: 0.96rem }
+.dialog-section p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--ink-soft) }
+.dialog-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.dialog-field select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  width: 100%;
+  font-weight: 500;
+}
+#language {
+  min-width: max(7.4rem, 112px);
+  white-space: nowrap;
+}
+
+h3 { margin-bottom: 0.25rem; font-size: 0.96rem }
+p { margin-top: 0.25rem; font-size: 0.9rem }
+#offline {
+  display: block;
+  margin-top: 1rem;
+  padding: 10px 12px;
+  text-align: center;
+  background: var(--surface-alt);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#update[hidden] { display: none }
+#update {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft) }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center; font: inherit; color: inherit;
+  background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.88rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; pointer-events: auto }
+#toast:not(:popover-open):not(.show) { display: none }
+#toastUndo {
+  background: var(--surface);
+  color: var(--ink);
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+#toastUndo[hidden] { display: none }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appName">Korea Net Salary</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <small class="by-author">by TaiOne</small>
+          <small class="region-badge" data-text="regionTag">South Korea (KR)</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Guide & Rates" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="errorBanner" class="error-banner" hidden role="alert">
+      <span id="errorText">Something went wrong.</span>
+      <button id="errorReload" type="button">Reload</button>
+    </div>
+
+    <div class="workspace">
+      <section class="card hero-card" aria-live="polite">
+        <div class="hero-top">
+          <span class="label-muted" data-text="netMonthlyLabel">Estimated Monthly Net Pay</span>
+          <span class="pill-stat">
+            <span data-text="deductionRateLabel">Deduction Rate</span>
+            <strong id="deductionRate" dir="ltr">0.0%</strong>
+          </span>
+        </div>
+        <output id="netMonthly" class="hero-number" dir="ltr">0원</output>
+        <div class="hero-subgrid">
+          <div class="mini-stat">
+            <span data-text="netAnnualLabel">Annual Net Equivalent</span>
+            <strong id="netAnnual" dir="ltr">0원</strong>
+          </div>
+          <div class="mini-stat">
+            <span data-text="grossMonthlyLabel">Monthly Gross</span>
+            <strong id="grossMonthly" dir="ltr">0원</strong>
+          </div>
+          <div class="mini-stat">
+            <span data-text="totalDeductionLabel">Total Deductions</span>
+            <strong id="totalDeduction" dir="ltr">0원</strong>
+          </div>
+        </div>
+        <div class="ratio-bar" aria-hidden="true">
+          <span id="barNet" class="seg-net"></span>
+          <span id="barIns" class="seg-ins"></span>
+          <span id="barTax" class="seg-tax"></span>
+        </div>
+        <div class="ratio-legend">
+          <span><i class="dot dot-net"></i><span data-text="legendNet">Net Pay</span></span>
+          <span><i class="dot dot-ins"></i><span data-text="legendIns">4 Insurances</span></span>
+          <span><i class="dot dot-tax"></i><span data-text="legendTax">Income Tax</span></span>
+        </div>
+      </section>
+
+      <section class="card input-card">
+        <div class="seg-row">
+          <div class="segmented" role="group" aria-label="Pay period">
+            <button id="modeAnnual" type="button" class="seg-btn is-active" aria-pressed="true" data-text="modeAnnual">Annual</button>
+            <button id="modeMonthly" type="button" class="seg-btn" aria-pressed="false" data-text="modeMonthly">Monthly</button>
+          </div>
+          <button id="severanceToggle" type="button" class="toggle-chip" aria-pressed="false" data-text="sevExcluded">Excl. Severance</button>
+        </div>
+
+        <div class="field-block">
+          <div class="field-head">
+            <label id="salaryLabel" for="salaryInput" data-text="salaryLabelAnnual">Annual Gross Salary (KRW)</label>
+            <span id="salaryHint" class="unit-hint" dir="ltr">5,000만 원</span>
+          </div>
+          <div class="input-wrap">
+            <input id="salaryInput" type="text" inputmode="numeric" autocomplete="off" dir="ltr" value="50,000,000" aria-describedby="salaryHint">
+            <span class="currency-suffix" data-text="wonUnit">KRW</span>
+          </div>
+          <div class="preset-grid" role="group" aria-label="Quick salary presets">
+            <button type="button" class="preset-btn" data-preset-idx="0"></button>
+            <button type="button" class="preset-btn" data-preset-idx="1"></button>
+            <button type="button" class="preset-btn" data-preset-idx="2"></button>
+            <button type="button" class="preset-btn" data-preset-idx="3"></button>
+            <button type="button" class="preset-btn" data-preset-idx="4"></button>
+            <button type="button" class="preset-btn" data-preset-idx="5"></button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="field-head">
+            <label for="mealInput" data-text="mealLabel">Tax-Free Meal Allowance (/mo)</label>
+            <div class="mini-toggles">
+              <button id="meal200" type="button" class="chip-btn is-active" data-text="mealPreset200">200k KRW</button>
+              <button id="meal0" type="button" class="chip-btn" data-text="mealPreset0">None (0)</button>
+            </div>
+          </div>
+          <div class="input-wrap input-wrap-compact">
+            <input id="mealInput" type="text" inputmode="numeric" autocomplete="off" dir="ltr" value="200,000">
+            <span class="currency-suffix" data-text="wonUnit">KRW</span>
+          </div>
+        </div>
+
+        <div class="stepper-grid">
+          <div class="stepper-card">
+            <span class="stepper-label" data-text="dependentsLabel">Dependents (incl. self)</span>
+            <div class="stepper-ctrl">
+              <button id="depMinus" type="button" aria-label="Decrease dependents">−</button>
+              <output id="depValue" dir="ltr">1</output>
+              <button id="depPlus" type="button" aria-label="Increase dependents">+</button>
+            </div>
+          </div>
+          <div class="stepper-card">
+            <span class="stepper-label" data-text="childrenLabel">Children (Age 8–20)</span>
+            <div class="stepper-ctrl">
+              <button id="childMinus" type="button" aria-label="Decrease children">−</button>
+              <output id="childValue" dir="ltr">0</output>
+              <button id="childPlus" type="button" aria-label="Increase children">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card breakdown-card">
+        <div class="section-head">
+          <h2 data-text="breakdownTitle">Monthly Deduction Breakdown</h2>
+          <span class="tax-base-meta">
+            <span data-text="taxableMonthlyLabel">Taxable Monthly</span>
+            <strong id="taxableMonthly" dir="ltr">0원</strong>
+          </span>
+        </div>
+
+        <ul class="ledger">
+          <li>
+            <div class="item-name">
+              <span data-text="pensionLabel">National Pension</span>
+              <small id="notePension" class="rate-note" dir="ltr">4.75%</small>
+            </div>
+            <strong id="valPension" class="amt" dir="ltr">0원</strong>
+          </li>
+          <li>
+            <div class="item-name">
+              <span data-text="healthLabel">Health Insurance</span>
+              <small id="noteHealth" class="rate-note" dir="ltr">3.595%</small>
+            </div>
+            <strong id="valHealth" class="amt" dir="ltr">0원</strong>
+          </li>
+          <li>
+            <div class="item-name">
+              <span data-text="ltcLabel">Long-Term Care</span>
+              <small id="noteLtc" class="rate-note" dir="ltr">13.14%</small>
+            </div>
+            <strong id="valLtc" class="amt" dir="ltr">0원</strong>
+          </li>
+          <li>
+            <div class="item-name">
+              <span data-text="empLabel">Employment Ins.</span>
+              <small id="noteEmp" class="rate-note" dir="ltr">0.9%</small>
+            </div>
+            <strong id="valEmp" class="amt" dir="ltr">0원</strong>
+          </li>
+          <li class="sep">
+            <div class="item-name">
+              <span data-text="incomeTaxLabel">Income Tax</span>
+              <small id="noteWh" class="rate-note" dir="ltr">100%</small>
+            </div>
+            <strong id="valIncomeTax" class="amt" dir="ltr">0원</strong>
+          </li>
+          <li>
+            <div class="item-name">
+              <span data-text="localTaxLabel">Local Income Tax</span>
+              <small class="rate-note" dir="ltr">10%</small>
+            </div>
+            <strong id="valLocalTax" class="amt" dir="ltr">0원</strong>
+          </li>
+          <li class="total-row">
+            <span data-text="totalDeductionLabel">Total Deductions</span>
+            <strong id="valTotalDeduction" class="amt" dir="ltr">0원</strong>
+          </li>
+        </ul>
+
+        <div class="action-bar">
+          <button id="copyResult" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy Summary</span>
+          </button>
+          <button id="shareResult" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+            <span data-text="shareResult">Share</span>
+          </button>
+          <button id="reset" type="button" class="btn-ghost" data-text="clear">Reset</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="disclaimer" data-text="disclaimerShort"></p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Guide &amp; Rates</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-section">
+      <h3 data-text="settingsTitle">Rate &amp; Withholding Settings</h3>
+      <label class="dialog-field">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <label class="dialog-field">
+        <span data-text="taxYearLabel">Statutory Rate Period</span>
+        <select id="taxYear">
+          <option value="2026-h2" data-text="year2026h2">2026 H2</option>
+          <option value="2026-h1" data-text="year2026h1">2026 H1</option>
+          <option value="2025" data-text="year2025">2025</option>
+        </select>
+      </label>
+      <label class="dialog-field">
+        <span data-text="withholdingLabel">Income Tax Withholding Rate</span>
+        <select id="withholdingRate">
+          <option value="80" data-text="wh80">80%</option>
+          <option value="100" data-text="wh100">100%</option>
+          <option value="120" data-text="wh120">120%</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="dialog-section">
+      <h3 data-text="guideBasisTitle">Statutory Basis &amp; Formula</h3>
+      <p data-text="guideBasis1"></p>
+      <p data-text="guideBasis2"></p>
+      <p data-text="guideBasis3"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-salary-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Category region-locked app (KR): UI provides Korean (ko) and English (en),
+// safely falling back to English for all other browser/URL languages.
+const messages = {
+  "ko": {
+    "name": "한국어",
+    "appName": "4대보험 실수령액 계산",
+    "regionTag": "대한민국 기준 (KR)",
+    "language": "언어",
+    "auto": "자동 감지",
+    "help": "사용법 및 기준",
+    "close": "닫기",
+    "modeAnnual": "연봉",
+    "modeMonthly": "월급",
+    "sevExcluded": "퇴직금 별도",
+    "sevIncluded": "퇴직금 포함 (÷13)",
+    "salaryLabelAnnual": "연봉 (세전)",
+    "salaryLabelMonthly": "월급 (세전)",
+    "mealLabel": "비과세 식대 (월)",
+    "mealPreset200": "20만 원 적용",
+    "mealPreset0": "비과세 없음",
+    "dependentsLabel": "공제대상 가족 (본인 포함)",
+    "childrenLabel": "8~20세 자녀 수",
+    "netMonthlyLabel": "예상 월 실수령액",
+    "netAnnualLabel": "연 실수령 환산",
+    "grossMonthlyLabel": "세전 월급여",
+    "totalDeductionLabel": "공제 합계",
+    "deductionRateLabel": "실효 공제율",
+    "taxableMonthlyLabel": "과세 월급여",
+    "breakdownTitle": "공제 내역 상세 (월 기준)",
+    "pensionLabel": "국민연금",
+    "healthLabel": "건강보험",
+    "ltcLabel": "장기요양보험",
+    "empLabel": "고용보험",
+    "incomeTaxLabel": "근로소득세",
+    "localTaxLabel": "지방소득세",
+    "capApplied": "상한액 적용",
+    "legendNet": "실수령",
+    "legendIns": "4대보험",
+    "legendTax": "소득·지방세",
+    "copySummary": "결과 복사",
+    "shareResult": "공유",
+    "clear": "초기화",
+    "undo": "실행 취소",
+    "copiedToast": "계산 결과를 클립보드에 복사했습니다.",
+    "sharedToast": "계산 결과를 공유했습니다.",
+    "resetToast": "기본값(연봉 5,000만 원)으로 초기화했습니다.",
+    "restoredToast": "초기화를 되돌렸습니다.",
+    "copyFailedToast": "복사하지 못했습니다. 결과 텍스트를 직접 선택해 주세요.",
+    "disclaimerShort": "참고용 모의 계산 — 본 결과는 100% 기기 내 로컬 계산이며 법적·세무적 공식 효력이 없습니다. 실제 급여는 회사별 비과세·단수 처리·성과급·연말정산에 따라 달라질 수 있습니다.",
+    "settingsTitle": "계산 기준 설정",
+    "taxYearLabel": "적용 요율 연도",
+    "year2026h2": "2026년 7월~ (국민연금 4.75% · 상한 659만)",
+    "year2026h1": "2026년 1~6월 (국민연금 4.75% · 상한 637만)",
+    "year2025": "2025년 기준 (국민연금 4.5% · 건보 3.545%)",
+    "withholdingLabel": "근로소득세 원천징수 비율",
+    "wh80": "80%",
+    "wh100": "100% (기본)",
+    "wh120": "120%",
+    "guideBasisTitle": "적용 법규 및 계산 기준",
+    "guideBasis1": "4대 사회보험 요율 (2026년 7월~ 기준): 국민연금 근로자 4.75%(기준소득월액 하한 41만~상한 659만 원), 건강보험 3.595%(상·하한 적용), 장기요양보험 건강보험료의 13.14%, 고용보험 실업급여 0.9%를 적용하며 10원 미만은 절사합니다.",
+    "guideBasis2": "비과세 식대 및 근로소득세: 소득세법 제12조에 따라 기본 월 20만 원 식대 비과세를 차감한 과세 급여에 대해 소득세법 시행령 [별표 2] 근로소득 간이세액표 산식(근로소득공제·인적공제·특별소득공제·자녀세액공제)으로 월 소득세와 지방소득세(10%)를 추산합니다.",
+    "guideBasis3": "데이터 프라이버시 및 면책: 입력한 연봉·부양가족 정보는 서버로 전송되지 않으며 브라우저 로컬에만 저장됩니다. 본 결과는 참고용 추정치이며 공식 세무·법률 자문이 아닙니다.",
+    "wonUnit": "원",
+    "manUnit": "만 원",
+    "eokUnit": "억",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택하세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다.",
+    "fixedVersion": "오프라인 HTML은 인터넷에 연결해도 자동 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구가 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "en": {
+    "name": "English",
+    "appName": "Korea Net Salary",
+    "regionTag": "South Korea (KR)",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Guide & Rates",
+    "close": "Close",
+    "modeAnnual": "Annual",
+    "modeMonthly": "Monthly",
+    "sevExcluded": "Excl. Severance",
+    "sevIncluded": "Incl. Severance (÷13)",
+    "salaryLabelAnnual": "Annual Gross Salary (KRW)",
+    "salaryLabelMonthly": "Monthly Gross Pay (KRW)",
+    "mealLabel": "Tax-Free Meal Allowance (/mo)",
+    "mealPreset200": "200k KRW",
+    "mealPreset0": "None (0)",
+    "dependentsLabel": "Dependents (incl. self)",
+    "childrenLabel": "Children (Age 8–20)",
+    "netMonthlyLabel": "Estimated Monthly Net Pay",
+    "netAnnualLabel": "Annual Net Equivalent",
+    "grossMonthlyLabel": "Monthly Gross",
+    "totalDeductionLabel": "Total Deductions",
+    "deductionRateLabel": "Deduction Rate",
+    "taxableMonthlyLabel": "Taxable Monthly",
+    "breakdownTitle": "Monthly Deduction Breakdown",
+    "pensionLabel": "National Pension",
+    "healthLabel": "Health Insurance",
+    "ltcLabel": "Long-Term Care",
+    "empLabel": "Employment Ins.",
+    "incomeTaxLabel": "Income Tax",
+    "localTaxLabel": "Local Income Tax",
+    "capApplied": "Cap applied",
+    "legendNet": "Net Pay",
+    "legendIns": "4 Insurances",
+    "legendTax": "Income Tax",
+    "copySummary": "Copy Summary",
+    "shareResult": "Share",
+    "clear": "Reset",
+    "undo": "Undo",
+    "copiedToast": "Copied calculation summary to clipboard.",
+    "sharedToast": "Shared calculation summary.",
+    "resetToast": "Reset to default (50,000,000 KRW annual).",
+    "restoredToast": "Restored previous inputs.",
+    "copyFailedToast": "Could not copy automatically. Please select the summary text.",
+    "disclaimerShort": "Local Reference Estimate Only — Calculated 100% on-device using statutory Korean rates. Not official tax or legal advice; actual payroll may vary by company allowances, rounding, and year-end settlement.",
+    "settingsTitle": "Rate & Withholding Settings",
+    "taxYearLabel": "Statutory Rate Period",
+    "year2026h2": "2026 H2 (Jul~ · Pension 4.75%, cap 6.59M)",
+    "year2026h1": "2026 H1 (Jan–Jun · Pension 4.75%, cap 6.37M)",
+    "year2025": "2025 Rates (Pension 4.5% · Health 3.545%)",
+    "withholdingLabel": "Income Tax Withholding Rate",
+    "wh80": "80%",
+    "wh100": "100% (Standard)",
+    "wh120": "120%",
+    "guideBasisTitle": "Statutory Basis & Formula",
+    "guideBasis1": "4 Major Insurances (2026 H2): Employee shares of National Pension 4.75% (monthly base floor 410k / cap 6.59M KRW), National Health Insurance 3.595% (statutory floor/cap), Long-Term Care 13.14% of NHI, and Employment Insurance 0.9%, each floored to 10 KRW.",
+    "guideBasis2": "Tax-Free Meal & Income Tax: Deducts the monthly tax-free meal allowance (default 200,000 KRW under Income Tax Act §12) first, then estimates monthly Income Tax and 10% Local Income Tax using the NTS Simplified Withholding formula (Enforcement Decree Schedule 2).",
+    "guideBasis3": "Privacy & Disclaimer: All inputs stay on your device—nothing is uploaded. For South Korea reference estimation only; consult HR or a tax professional for official filings.",
+    "wonUnit": "KRW",
+    "manUnit": "M",
+    "eokUnit": "00M",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "otherApps": "See other apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure South Korea 4-Major Insurance & Simplified Income Tax calculation engine.
+// Default rates reflect 2026 H2 statutory reform (National Pension 4.75%, Health 3.595%,
+// Long-Term Care 13.14% of Health, Employment 0.9%, NTS Simplified Withholding formula).
+(() => {
+  const TAX_YEARS = {
+    '2026-h2': {
+      id: '2026-h2',
+      pensionRate: 0.0475,
+      pensionMin: 410000,
+      pensionMax: 6590000,
+      healthRate: 0.03595,
+      healthFeeMin: 10080,
+      healthFeeMax: 4591740,
+      ltcRateOfHealth: 0.1314,
+      empRate: 0.009,
+      childCredits: [0, 20830, 45830],
+      childExtra: 33330
+    },
+    '2026-h1': {
+      id: '2026-h1',
+      pensionRate: 0.0475,
+      pensionMin: 400000,
+      pensionMax: 6370000,
+      healthRate: 0.03595,
+      healthFeeMin: 10080,
+      healthFeeMax: 4591740,
+      ltcRateOfHealth: 0.1314,
+      empRate: 0.009,
+      childCredits: [0, 20830, 45830],
+      childExtra: 33330
+    },
+    '2025': {
+      id: '2025',
+      pensionRate: 0.045,
+      pensionMin: 400000,
+      pensionMax: 6370000,
+      healthRate: 0.03545,
+      healthFeeMin: 9890,
+      healthFeeMax: 4504170,
+      ltcRateOfHealth: 0.1295,
+      empRate: 0.009,
+      childCredits: [0, 12500, 29160],
+      childExtra: 25000
+    }
+  };
+
+  const floor10 = n => Math.floor(n / 10) * 10;
+  const floor1000 = n => Math.floor(n / 1000) * 1000;
+
+  function calcEarnedIncomeDeduction(annualTaxable) {
+    if (annualTaxable <= 5000000) return annualTaxable * 0.7;
+    if (annualTaxable <= 15000000) return 3500000 + (annualTaxable - 5000000) * 0.4;
+    if (annualTaxable <= 45000000) return 7500000 + (annualTaxable - 15000000) * 0.15;
+    if (annualTaxable <= 100000000) return 12000000 + (annualTaxable - 45000000) * 0.05;
+    return Math.min(20000000, 14750000 + (annualTaxable - 100000000) * 0.02);
+  }
+
+  function calcSpecialDeduction(annualTaxable, dependents) {
+    const tCap = Math.min(annualTaxable, 120000000);
+    if (dependents === 1) {
+      if (annualTaxable <= 30000000) return 3100000 + annualTaxable * 0.04;
+      if (annualTaxable <= 45000000) return 3100000 + annualTaxable * 0.04 - (annualTaxable - 30000000) * 0.05;
+      if (annualTaxable <= 70000000) return 3100000 + annualTaxable * 0.015;
+      return 3100000 + tCap * 0.005;
+    }
+    if (dependents === 2) {
+      if (annualTaxable <= 30000000) return 3600000 + annualTaxable * 0.04;
+      if (annualTaxable <= 45000000) return 3600000 + annualTaxable * 0.04 - (annualTaxable - 30000000) * 0.05;
+      if (annualTaxable <= 70000000) return 3600000 + annualTaxable * 0.02;
+      return 3600000 + tCap * 0.01;
+    }
+    if (annualTaxable <= 30000000) return 5000000 + annualTaxable * 0.07;
+    if (annualTaxable <= 45000000) return 5000000 + annualTaxable * 0.07 - (annualTaxable - 30000000) * 0.05;
+    if (annualTaxable <= 70000000) return 5000000 + annualTaxable * 0.05;
+    return 5000000 + tCap * 0.03;
+  }
+
+  function calcProgressiveTax(taxBase) {
+    if (taxBase <= 0) return 0;
+    if (taxBase <= 14000000) return taxBase * 0.06;
+    if (taxBase <= 50000000) return taxBase * 0.15 - 1260000;
+    if (taxBase <= 88000000) return taxBase * 0.24 - 5760000;
+    if (taxBase <= 150000000) return taxBase * 0.35 - 15440000;
+    if (taxBase <= 300000000) return taxBase * 0.38 - 19940000;
+    if (taxBase <= 500000000) return taxBase * 0.40 - 25940000;
+    if (taxBase <= 1000000000) return taxBase * 0.42 - 35940000;
+    return taxBase * 0.45 - 65940000;
+  }
+
+  function calcTaxCredit(calculatedTax, annualTaxable) {
+    if (calculatedTax <= 0) return 0;
+    const raw = calculatedTax <= 1300000
+      ? calculatedTax * 0.55
+      : 715000 + (calculatedTax - 1300000) * 0.30;
+
+    let limit;
+    if (annualTaxable <= 33000000) {
+      limit = 740000;
+    } else if (annualTaxable <= 70000000) {
+      limit = Math.max(660000, 740000 - (annualTaxable - 33000000) * 0.008);
+    } else if (annualTaxable <= 120000000) {
+      limit = Math.max(500000, 660000 - (annualTaxable - 70000000) * 0.5);
+    } else {
+      limit = Math.max(200000, 500000 - (annualTaxable - 120000000) * 0.5);
+    }
+    return Math.min(raw, limit);
+  }
+
+  function calcChildCreditMonthly(children, cfg) {
+    if (children <= 0) return 0;
+    if (children <= 2) return cfg.childCredits[children];
+    return cfg.childCredits[2] + (children - 2) * cfg.childExtra;
+  }
+
+  function normalizeInput(raw = {}) {
+    const mode = raw.mode === 'monthly' ? 'monthly' : 'annual';
+    const numAmount = Number(raw.amount);
+    const amount = Number.isFinite(numAmount) ? Math.max(0, Math.min(2000000000, Math.floor(numAmount))) : 50000000;
+    const severanceIncluded = mode === 'annual' && Boolean(raw.severanceIncluded);
+    const numMeal = Number(raw.mealAllowance);
+    const mealAllowance = Number.isFinite(numMeal) ? Math.max(0, Math.min(1000000, Math.floor(numMeal))) : 200000;
+    const numDep = Number(raw.dependents);
+    const dependents = Number.isFinite(numDep) ? Math.max(1, Math.min(11, Math.floor(numDep))) : 1;
+    const numChild = Number(raw.children);
+    const maxChild = Math.max(0, dependents - 1);
+    const children = Number.isFinite(numChild) ? Math.max(0, Math.min(maxChild, Math.floor(numChild))) : 0;
+    const wh = Number(raw.withholdingRate);
+    const withholdingRate = wh === 80 || wh === 120 ? wh : 100;
+    const yearKey = Object.hasOwn(TAX_YEARS, raw.yearKey) ? raw.yearKey : '2026-h2';
+    return { mode, amount, severanceIncluded, mealAllowance, dependents, children, withholdingRate, yearKey };
+  }
+
+  function calculateNetSalary(rawInput = {}) {
+    const input = normalizeInput(rawInput);
+    const cfg = TAX_YEARS[input.yearKey];
+
+    const divisor = input.mode === 'annual' ? (input.severanceIncluded ? 13 : 12) : 1;
+    const grossMonthly = Math.floor(input.amount / divisor);
+    const taxFreeMonthly = Math.min(grossMonthly, input.mealAllowance);
+    const taxableMonthly = Math.max(0, grossMonthly - taxFreeMonthly);
+
+    let pension = 0;
+    let health = 0;
+    let ltc = 0;
+    let employment = 0;
+    let incomeTax = 0;
+    let localIncomeTax = 0;
+
+    if (taxableMonthly > 0) {
+      const pensionBase = Math.min(cfg.pensionMax, Math.max(cfg.pensionMin, floor1000(taxableMonthly)));
+      pension = floor10(pensionBase * cfg.pensionRate);
+
+      const healthRaw = floor10(taxableMonthly * cfg.healthRate);
+      health = Math.min(cfg.healthFeeMax, Math.max(cfg.healthFeeMin, healthRaw));
+      ltc = floor10(health * cfg.ltcRateOfHealth);
+      employment = floor10(taxableMonthly * cfg.empRate);
+
+      const annualTaxable = taxableMonthly * 12;
+      const earnedDeduction = calcEarnedIncomeDeduction(annualTaxable);
+      const earnedIncome = Math.max(0, annualTaxable - earnedDeduction);
+      const personalDeduction = input.dependents * 1500000;
+      const pensionDeduction = pension * 12;
+      const specialDeduction = calcSpecialDeduction(annualTaxable, input.dependents);
+
+      const taxBase = Math.max(0, earnedIncome - personalDeduction - pensionDeduction - specialDeduction);
+      const calculatedTax = calcProgressiveTax(taxBase);
+      const taxCredit = calcTaxCredit(calculatedTax, annualTaxable);
+      const determinedTax = Math.max(0, calculatedTax - taxCredit);
+
+      const baseMonthlyTax = floor10(determinedTax / 12);
+      const childCredit = calcChildCreditMonthly(input.children, cfg);
+      const afterChild = Math.max(0, baseMonthlyTax - childCredit);
+      incomeTax = floor10(afterChild * (input.withholdingRate / 100));
+      localIncomeTax = floor10(incomeTax * 0.1);
+    }
+
+    const insuranceTotal = pension + health + ltc + employment;
+    const taxTotal = incomeTax + localIncomeTax;
+    const totalDeduction = insuranceTotal + taxTotal;
+    const netMonthly = Math.max(0, grossMonthly - totalDeduction);
+    const netAnnual = netMonthly * 12;
+    const grossAnnual = input.mode === 'annual' ? input.amount : grossMonthly * 12;
+    const deductionRate = grossMonthly > 0 ? (totalDeduction / grossMonthly) * 100 : 0;
+
+    return {
+      input,
+      rates: cfg,
+      grossMonthly,
+      grossAnnual,
+      taxFreeMonthly,
+      taxableMonthly,
+      pension,
+      health,
+      ltc,
+      employment,
+      insuranceTotal,
+      incomeTax,
+      localIncomeTax,
+      taxTotal,
+      totalDeduction,
+      netMonthly,
+      netAnnual,
+      deductionRate,
+      cappedPension: taxableMonthly > cfg.pensionMax,
+      cappedHealth: taxableMonthly > 0 && floor10(taxableMonthly * cfg.healthRate) >= cfg.healthFeeMax
+    };
+  }
+
+  const api = { TAX_YEARS, normalizeInput, calculateNetSalary };
+  if (typeof module !== 'undefined') module.exports = api;
+  else globalThis.KrSalaryCalc = api;
+})();
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'kr-salary-net.language';
+const STATE_KEY = 'kr-salary-net.state';
+const SCHEMA_VERSION = 1;
+
+const DEFAULTS = Object.freeze({
+  schemaVersion: SCHEMA_VERSION,
+  mode: 'annual',
+  amount: 50000000,
+  severanceIncluded: false,
+  mealAllowance: 200000,
+  dependents: 1,
+  children: 0,
+  yearKey: '2026-h2',
+  withholdingRate: 100
+});
+
+const ANNUAL_PRESETS = [30000000, 40000000, 50000000, 60000000, 80000000, 100000000];
+const MONTHLY_PRESETS = [2500000, 3500000, 4500000, 5500000, 7000000, 9000000];
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+const errorBanner = el('errorBanner');
+const errorText = el('errorText');
+
+let toastTimer = 0;
+let undoHandler = null;
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+function showFatalError(msg) {
+  if (!errorBanner) return;
+  errorText.textContent = msg || 'Unexpected error occurred.';
+  errorBanner.hidden = false;
+}
+window.addEventListener('error', e => showFatalError(e?.message));
+window.addEventListener('unhandledrejection', e => showFatalError(e?.reason?.message || String(e?.reason || 'Error')));
+el('errorReload').onclick = () => {
+  try { localStorage.removeItem(STATE_KEY); } catch {}
+  state = { ...DEFAULTS };
+  el('salaryInput').value = state.amount.toLocaleString('en-US');
+  el('mealInput').value = state.mealAllowance.toLocaleString('en-US');
+  errorBanner.hidden = true;
+  render();
+};
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  toastUndo.hidden = true;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, options = {}) {
+  const durationMs = options.durationMs ?? (options.onUndo ? 4500 : 1800);
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.onUndo && options.undoLabel) {
+    undoHandler = options.onUndo;
+    toastUndo.textContent = options.undoLabel;
+    toastUndo.hidden = false;
+  } else {
+    undoHandler = null;
+    toastUndo.hidden = true;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+toastUndo.onclick = () => {
+  const fn = undoHandler;
+  hideToast();
+  if (typeof fn === 'function') fn();
+};
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return { ...DEFAULTS };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULTS };
+    return { ...DEFAULTS, ...KrSalaryCalc.normalizeInput(parsed), schemaVersion: SCHEMA_VERSION };
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+
+function parseHashState() {
+  const hash = location.hash.replace(/^#/, '');
+  if (!hash) return null;
+  const p = new URLSearchParams(hash);
+  if (![...p.keys()].some(k => ['mode', 'amount', 'sev', 'meal', 'dep', 'child', 'year', 'wh'].includes(k))) {
+    return null;
+  }
+  const base = { ...DEFAULTS };
+  if (p.has('mode')) base.mode = p.get('mode') === 'monthly' ? 'monthly' : 'annual';
+  if (p.has('amount')) base.amount = Number(p.get('amount'));
+  if (p.has('sev')) base.severanceIncluded = p.get('sev') === '1';
+  if (p.has('meal')) base.mealAllowance = Number(p.get('meal'));
+  if (p.has('dep')) base.dependents = Number(p.get('dep'));
+  if (p.has('child')) base.children = Number(p.get('child'));
+  if (p.has('year')) base.yearKey = p.get('year');
+  if (p.has('wh')) base.withholdingRate = Number(p.get('wh'));
+  return { ...KrSalaryCalc.normalizeInput(base), schemaVersion: SCHEMA_VERSION };
+}
+
+let fromSharedHash = false;
+let state = parseHashState() || (() => loadSavedState())();
+if (parseHashState()) fromSharedHash = true;
+
+function saveState() {
+  if (fromSharedHash) {
+    // Once the user edits after opening a shared link, persist locally.
+    fromSharedHash = false;
+  }
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION }));
+  } catch {}
+}
+
+el('version').textContent = RELEASE + ' · Beta';
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function formatKrw(amount, lang) {
+  const n = Math.round(amount).toLocaleString('en-US');
+  return lang === 'ko' ? n + '원' : '₩' + n;
+}
+
+function formatKoreanUnit(amount, lang) {
+  if (!amount) return lang === 'ko' ? '0원' : '₩0';
+  if (lang === 'ko') {
+    const eok = Math.floor(amount / 100000000);
+    const man = Math.floor((amount % 100000000) / 10000);
+    const rest = amount % 10000;
+    const parts = [];
+    if (eok) parts.push(eok.toLocaleString('en-US') + '억');
+    if (man) parts.push(man.toLocaleString('en-US') + '만');
+    if (rest || !parts.length) parts.push(rest.toLocaleString('en-US'));
+    return parts.join(' ') + '원';
+  }
+  if (amount >= 1000000) {
+    const m = (amount / 1000000);
+    return '₩' + (Number.isInteger(m) ? m : m.toFixed(1)) + 'M';
+  }
+  return '₩' + amount.toLocaleString('en-US');
+}
+
+function formatPreset(val, lang) {
+  if (lang === 'ko') {
+    if (val >= 100000000) return (val / 100000000) + '억';
+    return (val / 10000).toLocaleString('en-US') + '만';
+  }
+  const m = val / 1000000;
+  return '₩' + (Number.isInteger(m) ? m : m.toFixed(1)) + 'M';
+}
+
+function render() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = KrSalaryCalc.calculateNetSalary(state);
+  state = { ...res.input, schemaVersion: SCHEMA_VERSION };
+
+  el('modeAnnual').classList.toggle('is-active', state.mode === 'annual');
+  el('modeAnnual').setAttribute('aria-pressed', String(state.mode === 'annual'));
+  el('modeMonthly').classList.toggle('is-active', state.mode === 'monthly');
+  el('modeMonthly').setAttribute('aria-pressed', String(state.mode === 'monthly'));
+
+  const sevBtn = el('severanceToggle');
+  sevBtn.hidden = state.mode !== 'annual';
+  sevBtn.setAttribute('aria-pressed', String(state.severanceIncluded));
+  sevBtn.textContent = state.severanceIncluded ? t.sevIncluded : t.sevExcluded;
+
+  el('salaryLabel').textContent = state.mode === 'annual' ? t.salaryLabelAnnual : t.salaryLabelMonthly;
+  el('salaryHint').textContent = formatKoreanUnit(state.amount, lang);
+
+  if (document.activeElement !== el('salaryInput')) {
+    el('salaryInput').value = state.amount.toLocaleString('en-US');
+  }
+  if (document.activeElement !== el('mealInput')) {
+    el('mealInput').value = state.mealAllowance.toLocaleString('en-US');
+  }
+
+  const presets = state.mode === 'annual' ? ANNUAL_PRESETS : MONTHLY_PRESETS;
+  document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+    const val = presets[idx];
+    btn.dataset.amount = String(val);
+    btn.textContent = formatPreset(val, lang);
+    btn.classList.toggle('is-active', state.amount === val);
+  });
+
+  el('meal200').classList.toggle('is-active', state.mealAllowance === 200000);
+  el('meal0').classList.toggle('is-active', state.mealAllowance === 0);
+
+  const personSuffix = lang === 'ko' ? '명' : '';
+  el('depValue').textContent = state.dependents + personSuffix;
+  el('childValue').textContent = state.children + personSuffix;
+  el('depMinus').disabled = state.dependents <= 1;
+  el('depPlus').disabled = state.dependents >= 11;
+  el('childMinus').disabled = state.children <= 0;
+  el('childPlus').disabled = state.children >= 10;
+
+  el('taxYear').value = state.yearKey;
+  el('withholdingRate').value = String(state.withholdingRate);
+
+  // Outputs
+  el('netMonthly').textContent = formatKrw(res.netMonthly, lang);
+  el('netAnnual').textContent = formatKrw(res.netAnnual, lang);
+  el('grossMonthly').textContent = formatKrw(res.grossMonthly, lang);
+  el('totalDeduction').textContent = formatKrw(res.totalDeduction, lang);
+  el('deductionRate').textContent = res.deductionRate.toFixed(1) + '%';
+  el('taxableMonthly').textContent = formatKrw(res.taxableMonthly, lang);
+
+  // Ratio bar
+  if (res.grossMonthly > 0) {
+    const netPct = Math.max(0, (res.netMonthly / res.grossMonthly) * 100);
+    const insPct = Math.max(0, (res.insuranceTotal / res.grossMonthly) * 100);
+    const taxPct = Math.max(0, 100 - netPct - insPct);
+    el('barNet').style.width = netPct.toFixed(2) + '%';
+    el('barIns').style.width = insPct.toFixed(2) + '%';
+    el('barTax').style.width = taxPct.toFixed(2) + '%';
+  } else {
+    el('barNet').style.width = '100%';
+    el('barIns').style.width = '0%';
+    el('barTax').style.width = '0%';
+  }
+
+  // Breakdown rows
+  const cfg = res.rates;
+  el('notePension').textContent = (cfg.pensionRate * 100).toFixed(2) + '%' + (res.cappedPension ? ' · ' + t.capApplied : '');
+  el('noteHealth').textContent = (cfg.healthRate * 100).toFixed(3) + '%' + (res.cappedHealth ? ' · ' + t.capApplied : '');
+  el('noteLtc').textContent = (cfg.ltcRateOfHealth * 100).toFixed(2) + '%';
+  el('noteEmp').textContent = (cfg.empRate * 100).toFixed(1) + '%';
+  el('noteWh').textContent = state.withholdingRate + '%';
+
+  el('valPension').textContent = formatKrw(res.pension, lang);
+  el('valHealth').textContent = formatKrw(res.health, lang);
+  el('valLtc').textContent = formatKrw(res.ltc, lang);
+  el('valEmp').textContent = formatKrw(res.employment, lang);
+  el('valIncomeTax').textContent = formatKrw(res.incomeTax, lang);
+  el('valLocalTax').textContent = formatKrw(res.localIncomeTax, lang);
+  el('valTotalDeduction').textContent = formatKrw(res.totalDeduction, lang);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appName;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'kr-salary-net', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+document.addEventListener('keydown', e => {
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    if (!dialog.open) dialog.showModal();
+  }
+});
+
+// Input event handlers
+function parseDigits(str) {
+  const digits = String(str ?? '').replace(/[^\d]/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+el('modeAnnual').onclick = () => {
+  if (state.mode === 'annual') return;
+  state.mode = 'annual';
+  state.amount = Math.min(2000000000, state.amount * 12);
+  saveState();
+  render();
+};
+
+el('modeMonthly').onclick = () => {
+  if (state.mode === 'monthly') return;
+  const divisor = state.severanceIncluded ? 13 : 12;
+  state.mode = 'monthly';
+  state.amount = Math.floor(state.amount / divisor);
+  saveState();
+  render();
+};
+
+el('severanceToggle').onclick = () => {
+  state.severanceIncluded = !state.severanceIncluded;
+  saveState();
+  render();
+};
+
+el('salaryInput').addEventListener('input', () => {
+  const raw = parseDigits(el('salaryInput').value);
+  state.amount = Math.min(2000000000, raw);
+  saveState();
+  render();
+});
+
+el('salaryInput').addEventListener('blur', () => {
+  el('salaryInput').value = state.amount.toLocaleString('en-US');
+});
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.amount = Number(btn.dataset.amount);
+    el('salaryInput').value = state.amount.toLocaleString('en-US');
+    saveState();
+    render();
+  };
+});
+
+el('meal200').onclick = () => {
+  state.mealAllowance = 200000;
+  el('mealInput').value = '200,000';
+  saveState();
+  render();
+};
+
+el('meal0').onclick = () => {
+  state.mealAllowance = 0;
+  el('mealInput').value = '0';
+  saveState();
+  render();
+};
+
+el('mealInput').addEventListener('input', () => {
+  state.mealAllowance = Math.min(1000000, parseDigits(el('mealInput').value));
+  saveState();
+  render();
+});
+
+el('mealInput').addEventListener('blur', () => {
+  el('mealInput').value = state.mealAllowance.toLocaleString('en-US');
+});
+
+el('depMinus').onclick = () => {
+  if (state.dependents <= 1) return;
+  state.dependents -= 1;
+  if (state.children > state.dependents - 1) state.children = Math.max(0, state.dependents - 1);
+  saveState();
+  render();
+};
+
+el('depPlus').onclick = () => {
+  if (state.dependents >= 11) return;
+  state.dependents += 1;
+  saveState();
+  render();
+};
+
+el('childMinus').onclick = () => {
+  if (state.children <= 0) return;
+  state.children -= 1;
+  saveState();
+  render();
+};
+
+el('childPlus').onclick = () => {
+  if (state.children >= 10) return;
+  state.children += 1;
+  if (state.dependents < state.children + 1) state.dependents = Math.min(11, state.children + 1);
+  saveState();
+  render();
+};
+
+el('taxYear').onchange = () => {
+  state.yearKey = el('taxYear').value;
+  saveState();
+  render();
+};
+
+el('withholdingRate').onchange = () => {
+  state.withholdingRate = Number(el('withholdingRate').value);
+  saveState();
+  render();
+};
+
+// Shareable URL & R102 readable summary
+function buildShareUrl() {
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/kr-salary-net/'
+    : location.origin + location.pathname;
+  const params = new URLSearchParams({
+    mode: state.mode,
+    amount: String(state.amount),
+    sev: state.severanceIncluded ? '1' : '0',
+    meal: String(state.mealAllowance),
+    dep: String(state.dependents),
+    child: String(state.children),
+    year: state.yearKey,
+    wh: String(state.withholdingRate)
+  });
+  return base + '#' + params.toString();
+}
+
+function buildSummaryText() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = KrSalaryCalc.calculateNetSalary(state);
+  const f = n => formatKrw(n, lang);
+  const lines = [
+    `[${t.appName}]`,
+    `${state.mode === 'annual' ? t.salaryLabelAnnual : t.salaryLabelMonthly}: ${f(state.amount)}`,
+    `${t.netMonthlyLabel}: ${f(res.netMonthly)} (${t.netAnnualLabel}: ${f(res.netAnnual)})`,
+    `${t.totalDeductionLabel}: ${f(res.totalDeduction)} (${res.deductionRate.toFixed(1)}%)`,
+    `- ${t.pensionLabel}: ${f(res.pension)} | ${t.healthLabel}: ${f(res.health)}`,
+    `- ${t.ltcLabel}: ${f(res.ltc)} | ${t.empLabel}: ${f(res.employment)}`,
+    `- ${t.incomeTaxLabel}: ${f(res.incomeTax)} | ${t.localTaxLabel}: ${f(res.localIncomeTax)}`,
+    `${t.mealLabel}: ${f(res.taxFreeMonthly)} | ${t.dependentsLabel}: ${state.dependents}`,
+    buildShareUrl()
+  ];
+  return lines.join('\n');
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+el('copyResult').onclick = async () => {
+  const t = messages[currentLang()];
+  const ok = await copyText(buildSummaryText());
+  showToast(ok ? t.copiedToast : t.copyFailedToast);
+};
+
+el('shareResult').onclick = async () => {
+  const t = messages[currentLang()];
+  const summary = buildSummaryText();
+  const url = buildShareUrl();
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.appName, text: summary, url });
+      showToast(t.sharedToast);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(summary);
+  showToast(ok ? t.copiedToast : t.copyFailedToast);
+};
+
+// R099 Reset with 4.5s Undo
+el('reset').onclick = () => {
+  const t = messages[currentLang()];
+  const snapshot = { ...state };
+  state = { ...DEFAULTS };
+  el('salaryInput').value = state.amount.toLocaleString('en-US');
+  el('mealInput').value = state.mealAllowance.toLocaleString('en-US');
+  saveState();
+  render();
+  showToast(t.resetToast, {
+    durationMs: 4500,
+    undoLabel: t.undo,
+    onUndo: () => {
+      state = snapshot;
+      el('salaryInput').value = state.amount.toLocaleString('en-US');
+      el('mealInput').value = state.mealAllowance.toLocaleString('en-US');
+      saveState();
+      render();
+      showToast(t.restoredToast);
+    }
+  });
+};
+
+translate();
+</script>
+</body>
+</html>
