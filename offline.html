@@ -31,6 +31,7 @@
   color: var(--ink);
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 :root { --top-gap: 40px }
 @supports (height: 1svh) {
   :root { --top-gap: clamp(36px, 5svh, 60px) }
@@ -965,7 +966,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" type="button" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';

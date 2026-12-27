@@ -70,3 +70,5 @@ node tools/publish-app.mjs kr-salary-net --publish --queue
   - `node ../webapp-kit/tools/stability-smoke.mjs kr-salary-net`：`PASS 5/5 gates`
   - 無頭 Edge E2E 實測：`1280×800` 與 `390×844` 零水平溢位、全可見互動控件通過 `elementFromPoint` Hit-Test 與手機 `≥ 44×44px` 觸控尺寸、預設/自訂/Undo/語言與年度切換、`localStorage` 重載還原、`file://` 開啟 `offline.html` 互動均 PASS（0 `console.error`/`pageerror`/失敗請求）。
 - **實機待測**：iOS Safari 主畫面安裝與安全區實機目視、Android Chrome 安裝與虛擬鍵盤捲動實機目視。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
