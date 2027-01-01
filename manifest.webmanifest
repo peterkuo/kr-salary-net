@@ -1,22 +1,29 @@
 {
-  "name": "Korea Net Salary",
-  "short_name": "KR Net Pay",
-  "lang": "en",
-  "start_url": "./",
+  "name": "Korea Net Salary (KR)",
+  "short_name": "4대보험 실수령액",
+  "description": "Calculate 2026 South Korea net salary, 4 major social insurances (National Pension 4.75%, Health 3.595%, Long-Term Care 13.14%, Employment 0.9%), ₩200,000 tax-free meal allowance, and NTS simplified withholding income tax offline.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#1d4ed8",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

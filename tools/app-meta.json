@@ -1,0 +1,80 @@
+{
+  "slug": "kr-salary-net",
+  "region": "KR",
+  "modelFamily": "M01",
+  "defaultLang": "ko",
+  "themeColor": "#1d4ed8",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Korea Net Salary (KR)",
+  "displayNameZh": "韓國實領薪資與4大保險試算 (KR)",
+  "shortName": "4대보험 실수령액",
+  "descriptionEn": "Calculate 2026 South Korea net salary, 4 major social insurances (National Pension 4.75%, Health 3.595%, Long-Term Care 13.14%, Employment 0.9%), ₩200,000 tax-free meal allowance, and NTS simplified withholding income tax offline.",
+  "langs": ["ko", "en", "zh-TW"],
+  "presets": {
+    "annual40m": {
+      "payMode": "annual",
+      "grossAmountKrw": "40000000",
+      "severanceIncluded": "false",
+      "mealAllowanceKrw": "200000",
+      "dependents": "1",
+      "children": "0",
+      "withholdingRate": "100",
+      "ratePeriod": "2026-h2"
+    },
+    "annual504m": {
+      "payMode": "annual",
+      "grossAmountKrw": "50400000",
+      "severanceIncluded": "false",
+      "mealAllowanceKrw": "200000",
+      "dependents": "1",
+      "children": "0",
+      "withholdingRate": "100",
+      "ratePeriod": "2026-h2"
+    },
+    "annual80m": {
+      "payMode": "annual",
+      "grossAmountKrw": "80000000",
+      "severanceIncluded": "false",
+      "mealAllowanceKrw": "200000",
+      "dependents": "1",
+      "children": "0",
+      "withholdingRate": "100",
+      "ratePeriod": "2026-h2"
+    },
+    "monthly3m": {
+      "payMode": "monthly",
+      "grossAmountKrw": "3200000",
+      "severanceIncluded": "false",
+      "mealAllowanceKrw": "200000",
+      "dependents": "1",
+      "children": "0",
+      "withholdingRate": "100",
+      "ratePeriod": "2026-h2"
+    }
+  },
+  "directoryNames": {
+    "en": "Korea Net Salary (KR)",
+    "zh-TW": "韓國實領薪資與4大保險試算 (KR)",
+    "zh-CN": "韩国实领工资与四大保险计算 (KR)",
+    "ja": "韓国 手取り給与・4大保険計算 (KR)",
+    "ko": "4대보험 연봉 실수령액 계산",
+    "es": "Salario neto Corea del Sur (KR)",
+    "pt": "Salário líquido Coreia do Sul (KR)",
+    "fr": "Salaire net Corée du Sud (KR)",
+    "de": "Nettogehalt Südkorea (KR)",
+    "it": "Stipendio netto Corea del Sur (KR)",
+    "ru": "Зарплата нетто Южная Корея (KR)",
+    "tr": "Güney Kore Net Maaş (KR)",
+    "ar": "صافي الراتب كوريا الجنوبية (KR)",
+    "hi": "दक्षिण कोरिया शुद्ध वेतन कैलकुलेटर (KR)",
+    "bn": "দক্ষিণ কোরিয়া নিট বেতন হিসাব (KR)",
+    "id": "Gaji Bersih Korea Selatan (KR)",
+    "vi": "Tính lương ròng Hàn Quốc (KR)",
+    "th": "คำนวณเงินเดือนสุทธิเกาหลีใต้ (KR)"
+  },
+  "lawScopeZh": "韓國 2026 年 4 大社會保險（國民年金 4.75% 含 H1/H2 上下限、健康保險 3.595%、長期照護保險 13.14%、僱傭保險 0.90%）與國稅廳簡易稅額表所得稅／地方所得稅（含月 20 萬韓元免稅伙食費）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "韓國 2026 年 4 大保險與實領月薪／年薪即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預估月實領、4 大保險合計、月扣繳合計）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢韓國 2026 年薪／月薪 4 大保險與實領金額",
+  "desktopReasonZh": "桌面瀏覽器核對韓國 2026 年 H1/H2 法定費率、上下限與所得稅明細並匯出 CSV 或列印 A4 存檔"
+}

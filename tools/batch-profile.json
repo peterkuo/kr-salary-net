@@ -1,0 +1,74 @@
+{
+  "version": "2.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "KR-KRW-GROSS: Strict non-negative integer KRW salary parser (0..2,000,000,000, 0 decimal places, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossAmountField": {
+      "kind": "field",
+      "basis": "Gross salary in integer KRW (0..2,000,000,000, ungrouped)",
+      "regional": true
+    },
+    "mealAllowanceField": {
+      "kind": "field",
+      "basis": "Monthly non-taxable meal allowance in integer KRW (0..1,000,000, ungrouped)",
+      "regional": true
+    },
+    "dependentsField": {
+      "kind": "field",
+      "basis": "Dependents count including taxpayer (integer 1..11)",
+      "regional": true
+    },
+    "childrenField": {
+      "kind": "field",
+      "basis": "Children aged 8-20 count (integer 0..10)",
+      "regional": true
+    },
+    "payModeField": {
+      "kind": "field",
+      "basis": "Pay period mode enum (annual / monthly)",
+      "regional": true
+    },
+    "withholdingRateField": {
+      "kind": "field",
+      "basis": "NTS withholding percentage enum (80 / 100 / 120)",
+      "regional": true
+    },
+    "ratePeriodField": {
+      "kind": "field",
+      "basis": "2026 statutory rate period enum (2026-h2 / 2026-h1)",
+      "regional": true
+    },
+    "pensionH2CapCliff": {
+      "kind": "boundary",
+      "basis": "2026 H2 National Pension cap at 6,590,000 monthly taxable (81,480,000/12 - 200,000 = 6,590,000 exact -> not exceeded; +12 annual = +1 monthly -> capped)",
+      "regional": true
+    },
+    "zeroTaxableCliff": {
+      "kind": "boundary",
+      "basis": "Non-taxable meal allowance cliff: 2,399,988/12 = 199,999 and 2,400,000/12 = 200,000 <= 200,000 meal -> 0 taxable -> 0 insurance; 2,400,012/12 = 200,001 -> 1 KRW taxable -> NP floor 19,470 + HI floor 10,080 + LTC 1,320 + EI 0 = 30,870",
+      "regional": true
+    }
+  }
+}

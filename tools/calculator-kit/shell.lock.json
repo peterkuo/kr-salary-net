@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "kr-salary-net",
+  "defaultLang": "ko",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "7fe0c650aec68f1b7e85db916071d2e713631e852ef431711041d3495069ef54",
+    "site.js": "96acc2d829a6e17ac63f9969620115b8e0bcfc2a0e05662ed5db7734a8067fcd",
+    "download.js": "2c81d80e53a2acfe3d698ae6c87e634db3ed791726d3dc32c931173e37c665d9",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}

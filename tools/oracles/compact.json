@@ -1,0 +1,155 @@
+{
+  "appId": "kr-salary-net",
+  "defaultEvaluationDate": "2026-07-01",
+  "defaults": {
+    "payMode": "annual",
+    "grossAmountKrw": "50400000",
+    "severanceIncluded": "false",
+    "mealAllowanceKrw": "200000",
+    "dependents": "1",
+    "children": "0",
+    "withholdingRate": "100",
+    "ratePeriod": "2026-h2"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "50,400,000",
+        null
+      ],
+      "min": "0",
+      "max": "2000000000",
+      "extra": [
+        ["0", 0],
+        ["3200000", 3200000],
+        ["50400000", 50400000],
+        ["2000000000", 2000000000],
+        ["-1", null],
+        ["50400000.5", null]
+      ],
+      "basis": "KR-KRW-GROSS: Strict non-negative integer KRW salary parser (0..2,000,000,000, 0 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossAmountField": {
+        "field": "grossAmountKrw",
+        "outputId": "totalInsurance",
+        "evaluationDate": "2026-07-01",
+        "valid": ["50400000", 388690],
+        "cases": [["", null], ["-100", null], ["2000000001", null], ["50,400,000", null], ["50400000.5", null]],
+        "basis": "Gross salary in integer KRW (0..2,000,000,000, ungrouped)"
+      },
+      "mealAllowanceField": {
+        "field": "mealAllowanceKrw",
+        "outputId": "taxableMonthly",
+        "evaluationDate": "2026-07-01",
+        "valid": ["0", 4200000],
+        "cases": [["", null], ["-1", null], ["1000001", null], ["200,000", null]],
+        "basis": "Monthly non-taxable meal allowance in integer KRW (0..1,000,000, ungrouped)"
+      },
+      "dependentsField": {
+        "field": "dependents",
+        "outputId": "incomeTax",
+        "evaluationDate": "2026-07-01",
+        "valid": ["1", 193120],
+        "cases": [["", null], ["0", null], ["12", null], ["1.5", null]],
+        "basis": "Dependents count including taxpayer (integer 1..11)"
+      },
+      "childrenField": {
+        "field": "children",
+        "outputId": "incomeTax",
+        "evaluationDate": "2026-07-01",
+        "valid": ["0", 193120],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "Children aged 8-20 count (integer 0..10)"
+      },
+      "payModeField": {
+        "field": "payMode",
+        "outputId": "grossMonthly",
+        "evaluationDate": "2026-07-01",
+        "valid": ["monthly", 50400000],
+        "cases": [["", null], ["weekly", null], ["1", null]],
+        "basis": "Pay period mode enum (annual / monthly)"
+      },
+      "withholdingRateField": {
+        "field": "withholdingRate",
+        "outputId": "incomeTax",
+        "evaluationDate": "2026-07-01",
+        "valid": ["80", 154490],
+        "cases": [["", null], ["90", null], ["150", null]],
+        "basis": "NTS withholding percentage enum (80 / 100 / 120)"
+      },
+      "ratePeriodField": {
+        "field": "ratePeriod",
+        "outputId": "pension",
+        "evaluationDate": "2026-07-01",
+        "valid": ["2026-h1", 190000],
+        "cases": [["", null], ["2025", null], ["2027", null]],
+        "basis": "2026 statutory rate period enum (2026-h2 / 2026-h1)"
+      }
+    },
+    "boundaries": {
+      "pensionH2CapCliff": {
+        "field": "grossAmountKrw",
+        "outputId": "isPensionCapped",
+        "evaluationDate": "2026-07-01",
+        "before": ["81479999", false],
+        "at": ["81480000", false],
+        "after": ["81480012", true],
+        "basis": "2026 H2 National Pension cap at 6,590,000 monthly taxable (81,480,000/12 - 200,000 = 6,590,000 exact -> not exceeded; +12 annual = +1 monthly -> capped)"
+      },
+      "zeroTaxableCliff": {
+        "field": "grossAmountKrw",
+        "outputId": "totalInsurance",
+        "evaluationDate": "2026-07-01",
+        "before": ["2399988", 0],
+        "at": ["2400000", 0],
+        "after": ["2400012", 30870],
+        "basis": "Non-taxable meal allowance cliff: 2,399,988/12 = 199,999 and 2,400,000/12 = 200,000 <= 200,000 meal -> 0 taxable -> 0 insurance; 2,400,012/12 = 200,001 -> 1 KRW taxable -> NP floor 19,470 + HI floor 10,080 + LTC 1,320 + EI 0 = 30,870"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1 (Default): Annual 50.4M (4.2M/mo - 200k meal = 4.0M taxable, 2026 H2)", {}, {"grossMonthly": 4200000, "grossAnnual": 50400000, "taxFreeMonthly": 200000, "taxableMonthly": 4000000, "pension": 190000, "health": 143800, "ltc": 18890, "employment": 36000, "totalInsurance": 388690, "incomeTax": 193120, "localIncomeTax": 19310, "taxTotal": 212430, "totalDeduction": 601120, "netMonthly": 3598880, "netAnnual": 43186560, "deductionRateBps": 1431, "isPensionCapped": false, "isHealthCapped": false}, "4M taxable: NP=190,000 + HI=143,800 + LTC=18,890 + EI=36,000 = 388,690; Tax=193,120+19,310=212,430; Net=3,598,880"],
+    ["O02", "LAW-SPEC Case 2 (IEEE-754 Exact Fix): Monthly 3.2M - 200k meal = 3.0M taxable -> EI exact 27,000", {"payMode": "monthly", "grossAmountKrw": "3200000"}, {"grossMonthly": 3200000, "taxFreeMonthly": 200000, "taxableMonthly": 3000000, "pension": 142500, "health": 107850, "ltc": 14170, "employment": 27000, "totalInsurance": 291520, "incomeTax": 59080, "localIncomeTax": 5900, "taxTotal": 64980, "totalDeduction": 356500, "netMonthly": 2843500, "isPensionCapped": false, "isHealthCapped": false}, "Exact BigInt floor(3000000*9/10000)*10=27,000 (eliminates IEEE-754 26,990 bug); totalInsurance=291,520"],
+    ["O03", "LAW-SPEC Case 3: Monthly 5.2M - 200k meal = 5.0M taxable", {"payMode": "monthly", "grossAmountKrw": "5200000"}, {"grossMonthly": 5200000, "taxableMonthly": 5000000, "pension": 237500, "health": 179750, "ltc": 23610, "employment": 45000, "totalInsurance": 485860, "isPensionCapped": false}, "5M taxable: NP=237,500 + HI=179,750 + LTC=23,610 + EI=45,000 = 485,860"],
+    ["O04", "LAW-SPEC Case 4: Monthly 2.2M - 200k meal = 2.0M taxable", {"payMode": "monthly", "grossAmountKrw": "2200000"}, {"grossMonthly": 2200000, "taxableMonthly": 2000000, "pension": 95000, "health": 71900, "ltc": 9440, "employment": 18000, "totalInsurance": 194340, "isPensionCapped": false}, "2M taxable: NP=95,000 + HI=71,900 + LTC=9,440 + EI=18,000 = 194,340"],
+    ["O05", "LAW-SPEC Case 5: Zero gross wage -> all 0", {"payMode": "monthly", "grossAmountKrw": "0"}, {"grossMonthly": 0, "grossAnnual": 0, "taxFreeMonthly": 0, "taxableMonthly": 0, "pension": 0, "health": 0, "ltc": 0, "employment": 0, "totalInsurance": 0, "incomeTax": 0, "localIncomeTax": 0, "taxTotal": 0, "totalDeduction": 0, "netMonthly": 0, "netAnnual": 0, "deductionRateBps": 0, "isPensionCapped": false, "isHealthCapped": false}, "Zero wage yields 0 across all deductions and net pay"],
+    ["O06", "IEEE-754 Exact Check #2: Monthly 3.0M taxable with 0 meal -> EI exact 27,000", {"payMode": "monthly", "grossAmountKrw": "3000000", "mealAllowanceKrw": "0"}, {"taxableMonthly": 3000000, "pension": 142500, "health": 107850, "ltc": 14170, "employment": 27000, "totalInsurance": 291520}, "3,000,000 taxable with 0 meal -> EI exact 27,000"],
+    ["O07", "IEEE-754 Exact Check #3: Monthly 6.0M taxable -> EI exact 54,000", {"payMode": "monthly", "grossAmountKrw": "6000000", "mealAllowanceKrw": "0"}, {"taxableMonthly": 6000000, "pension": 285000, "health": 215700, "ltc": 28340, "employment": 54000, "totalInsurance": 583040}, "6M*0.009=54,000 exact in BigInt; NP=285,000; HI=215,700; LTC=28,340"],
+    ["O08", "2026 H2 Pension Cap: Monthly 7.2M - 200k meal = 7.0M taxable (capped at 6.59M)", {"payMode": "monthly", "grossAmountKrw": "7200000", "ratePeriod": "2026-h2"}, {"taxableMonthly": 7000000, "pension": 313020, "health": 251650, "ltc": 33060, "employment": 63000, "totalInsurance": 660730, "isPensionCapped": true, "isHealthCapped": false}, "2026 H2 NP cap 6,590,000*4.75%=313,020; HI=251,650; LTC=33,060; EI=63,000"],
+    ["O09", "2026 H1 Pension Cap: Monthly 7.2M - 200k meal = 7.0M taxable (capped at 6.37M)", {"payMode": "monthly", "grossAmountKrw": "7200000", "ratePeriod": "2026-h1"}, {"taxableMonthly": 7000000, "pension": 302570, "health": 251650, "ltc": 33060, "employment": 63000, "totalInsurance": 650280, "isPensionCapped": true, "isHealthCapped": false}, "2026 H1 NP cap 6,370,000*4.75%=302,570; 10,450 KRW lower than H2"],
+    ["O10", "2026 H2 Pension Exact Cap Boundary: 6,590,000 taxable -> isPensionCapped=false", {"payMode": "monthly", "grossAmountKrw": "6790000", "ratePeriod": "2026-h2"}, {"taxableMonthly": 6590000, "pension": 313020, "isPensionCapped": false}, "Exact 6,590,000 equals H2 cap (not exceeded)"],
+    ["O11", "2026 H2 Pension Above Cap Boundary: 6,590,001 taxable -> isPensionCapped=true", {"payMode": "monthly", "grossAmountKrw": "6790001", "ratePeriod": "2026-h2"}, {"taxableMonthly": 6590001, "pension": 313020, "isPensionCapped": true}, "1 KRW above H2 cap triggers isPensionCapped=true"],
+    ["O12", "2026 H1 Pension Exact Cap Boundary: 6,370,000 taxable -> isPensionCapped=false", {"payMode": "monthly", "grossAmountKrw": "6570000", "ratePeriod": "2026-h1"}, {"taxableMonthly": 6370000, "pension": 302570, "isPensionCapped": false}, "Exact 6,370,000 equals H1 cap (not exceeded)"],
+    ["O13", "2026 H1 Pension Above Cap Boundary: 6,370,001 taxable -> isPensionCapped=true", {"payMode": "monthly", "grossAmountKrw": "6570001", "ratePeriod": "2026-h1"}, {"taxableMonthly": 6370001, "pension": 302570, "isPensionCapped": true}, "1 KRW above H1 cap triggers isPensionCapped=true"],
+    ["O14", "2026 H2 Floors (NP 410k floor & HI 10,080 floor): Monthly 200k taxable", {"payMode": "monthly", "grossAmountKrw": "200000", "mealAllowanceKrw": "0", "ratePeriod": "2026-h2"}, {"taxableMonthly": 200000, "pension": 19470, "health": 10080, "ltc": 1320, "employment": 1800, "totalInsurance": 32670, "incomeTax": 0, "localIncomeTax": 0}, "2026 H2 NP floor 410k*4.75%=19,470; HI floor 10,080; LTC 1,320; EI 1,800"],
+    ["O15", "2026 H1 Floors (NP 400k floor & HI 10,080 floor): Monthly 200k taxable", {"payMode": "monthly", "grossAmountKrw": "200000", "mealAllowanceKrw": "0", "ratePeriod": "2026-h1"}, {"taxableMonthly": 200000, "pension": 19000, "health": 10080, "ltc": 1320, "employment": 1800, "totalInsurance": 32200, "incomeTax": 0, "localIncomeTax": 0}, "2026 H1 NP floor 400k*4.75%=19,000; HI floor 10,080; LTC 1,320; EI 1,800"],
+    ["O16", "NHI Monthly Fee Cap (4,591,740): Monthly 130M taxable", {"payMode": "monthly", "grossAmountKrw": "130000000", "mealAllowanceKrw": "0"}, {"taxableMonthly": 130000000, "pension": 313020, "health": 4591740, "ltc": 603350, "employment": 1170000, "totalInsurance": 6678110, "isPensionCapped": true, "isHealthCapped": true}, "130M*3.595%=4,673,500 capped at 4,591,740; LTC=603,350; EI=1,170,000"],
+    ["O17", "Pension base floor1000 rounding: Monthly 3,000,999 taxable -> NP base 3,000,000", {"payMode": "monthly", "grossAmountKrw": "3000999", "mealAllowanceKrw": "0"}, {"taxableMonthly": 3000999, "pension": 142500, "health": 107880, "ltc": 14170, "employment": 27000, "totalInsurance": 291550}, "NP base floored to 1,000 -> 3,000,000 (NP 142,500); HI uses exact taxable 3,000,999*3.595%=107,880"],
+    ["O18", "Meal allowance exceeds gross: Monthly 150k gross, 200k meal -> 0 taxable", {"payMode": "monthly", "grossAmountKrw": "150000", "mealAllowanceKrw": "200000"}, {"grossMonthly": 150000, "taxFreeMonthly": 150000, "taxableMonthly": 0, "pension": 0, "health": 0, "ltc": 0, "employment": 0, "totalInsurance": 0, "incomeTax": 0, "netMonthly": 150000}, "taxFreeMonthly capped at grossMonthly (150k), taxable=0, net=150k"],
+    ["O19", "Meal allowance exact equals gross: Annual 2.4M (200k/mo) -> 0 taxable", {"grossAmountKrw": "2400000", "mealAllowanceKrw": "200000"}, {"grossMonthly": 200000, "taxFreeMonthly": 200000, "taxableMonthly": 0, "totalInsurance": 0, "totalDeduction": 0, "netMonthly": 200000}, "2.4M/12=200k fully non-taxable"],
+    ["O20", "Severance included (÷13): Annual 52M with severanceIncluded=true -> 4.0M gross, 3.8M taxable", {"grossAmountKrw": "52000000", "severanceIncluded": "true"}, {"grossMonthly": 4000000, "grossAnnual": 52000000, "taxableMonthly": 3800000, "pension": 180500, "health": 136610, "ltc": 17950, "employment": 34200, "totalInsurance": 369260}, "52M/13=4M gross, 3.8M taxable: NP=180,500 + HI=136,610 + LTC=17,950 + EI=34,200 = 369,260"],
+    ["O21", "Severance flag ignored in monthly mode: Monthly 4.2M with severanceIncluded=true", {"payMode": "monthly", "grossAmountKrw": "4200000", "severanceIncluded": "true"}, {"grossMonthly": 4200000, "taxableMonthly": 4000000, "totalInsurance": 388690, "incomeTax": 193120, "netMonthly": 3598880}, "In monthly mode divisor is always 1 even when severanceIncluded=true"],
+    ["O22", "Withholding rate 80% on default 50.4M annual (4M taxable)", {"withholdingRate": "80"}, {"totalInsurance": 388690, "incomeTax": 154490, "localIncomeTax": 15440, "taxTotal": 169930, "totalDeduction": 558620, "netMonthly": 3641380}, "floor10(193,120*0.8)=154,490; local=15,440; net=3,641,380"],
+    ["O23", "Withholding rate 120% on default 50.4M annual (4M taxable)", {"withholdingRate": "120"}, {"totalInsurance": 388690, "incomeTax": 231740, "localIncomeTax": 23170, "taxTotal": 254910, "totalDeduction": 643600, "netMonthly": 3556400}, "floor10(193,120*1.2)=231,740; local=23,170; net=3,556,400"],
+    ["O24", "Dependents=2 (no children) on 50.4M annual: lower tax via personal + special deduction", {"dependents": "2", "children": "0"}, {"totalInsurance": 388690, "incomeTax": 165120, "localIncomeTax": 16510, "taxTotal": 181630, "netMonthly": 3629680}, "Dep=2: personal 3M, special 3.6M+48M*0.02=4.56M -> taxBase=26.01M -> calcTax=2,641,500 - 660,000=1,981,500 -> /12=165,120"],
+    ["O25", "Dependents=2 with 1 child (2026 child credit 20,830/mo)", {"dependents": "2", "children": "1"}, {"totalInsurance": 388690, "incomeTax": 144290, "localIncomeTax": 14420, "taxTotal": 158710, "netMonthly": 3652600}, "Base monthly tax 165,120 - 20,830 = 144,290; local=14,420"],
+    ["O26", "Dependents=3 with 2 children (2026 child credit 45,830/mo)", {"dependents": "3", "children": "2"}, {"totalInsurance": 388690, "incomeTax": 65040, "localIncomeTax": 6500, "taxTotal": 71540, "netMonthly": 3739770}, "Dep=3: personal 4.5M, special 5M+48M*0.05=7.4M -> taxBase=21.67M -> calcTax=1,990,500 - 660,000=1,330,500 -> /12=110,870; -45,830=65,040; local=6,500; net=3,739,770"],
+    ["O27", "Children capped at dependents-1: dependents=1, children=3 -> effectiveChildren=0", {"dependents": "1", "children": "3"}, {"totalInsurance": 388690, "incomeTax": 193120, "localIncomeTax": 19310, "netMonthly": 3598880}, "dependents=1 caps effectiveChildren at 0 -> identical tax to children=0"],
+    ["O28", "Dependents=4 with 3 children (credit 45,830 + 33,330 = 79,160/mo) on 80M annual", {"grossAmountKrw": "80000000", "dependents": "4", "children": "3"}, {"grossMonthly": 6666666, "taxableMonthly": 6466666, "pension": 307130, "health": 232470, "ltc": 30540, "employment": 58190, "totalInsurance": 628330}, "80M/12=6,666,666 -> 6,466,666 taxable; NP base 6,466,000*4.75%=307,130; HI=232,470; LTC=30,540; EI=58,190"],
+    ["O29", "Annual 40M preset (3,333,333/mo - 200k = 3,133,333 taxable)", {"grossAmountKrw": "40000000"}, {"grossMonthly": 3333333, "taxableMonthly": 3133333, "pension": 148810, "health": 112640, "ltc": 14800, "employment": 28190, "totalInsurance": 304440}, "40M/12=3,333,333 -> 3,133,333 taxable: NP base 3,133k*4.75%=148,810; HI=112,640; LTC=14,800; EI=28,190"],
+    ["O30", "Annual 100M high-earner (8,333,333/mo -> NP capped at 6.59M)", {"grossAmountKrw": "100000000"}, {"grossMonthly": 8333333, "taxableMonthly": 8133333, "pension": 313020, "health": 292390, "ltc": 38420, "employment": 73190, "totalInsurance": 717020, "isPensionCapped": true, "isHealthCapped": false}, "100M/12=8,333,333 -> 8,133,333 taxable: NP capped 313,020; HI=292,390; LTC=38,420; EI=73,190"],
+    ["O31", "Low salary tiny income tax: Monthly 1.2M - 200k meal = 1.0M taxable", {"payMode": "monthly", "grossAmountKrw": "1200000"}, {"taxableMonthly": 1000000, "pension": 47500, "health": 35950, "ltc": 4720, "employment": 9000, "totalInsurance": 97170, "incomeTax": 110, "localIncomeTax": 10, "netMonthly": 1102710}, "12M annual taxable -> earnedInc 5.7M - ded 5.65M = taxBase 50k -> calcTax 3,000 - credit 1,650 = 1,350 -> /12 = 110 incomeTax, 10 localTax, net 1,102,710"],
+    ["O32", "MAX BOUNDARY: Annual 2,000,000,000 KRW (166,666,666/mo -> NP & HI both capped)", {"grossAmountKrw": "2000000000", "mealAllowanceKrw": "0"}, {"grossMonthly": 166666666, "taxableMonthly": 166666666, "pension": 313020, "health": 4591740, "ltc": 603350, "employment": 1499990, "totalInsurance": 7008100, "isPensionCapped": true, "isHealthCapped": true}, "Max input boundary: both NP (313,020) and HI (4,591,740) capped; EI=1,499,990"],
+    ["O33", "WINDOW START 2026-01-01: Default 50.4M annual active", {}, {"taxableMonthly": 4000000, "totalInsurance": 388690, "netMonthly": 3598880}, "2026 active law window start 2026-01-01", "2026-01-01", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: Default 50.4M annual active", {}, {"taxableMonthly": 4000000, "totalInsurance": 388690, "netMonthly": 3598880}, "2026 active law window end 2026-12-31", "2026-12-31", "boundary"]
+  ]
+}

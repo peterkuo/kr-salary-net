@@ -1,0 +1,273 @@
+{
+  "amount": {
+    "digits": 0,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "50,400,000",
+      null
+    ],
+    "min": "0",
+    "max": "2000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "3200000",
+        3200000
+      ],
+      [
+        "50400000",
+        50400000
+      ],
+      [
+        "2000000000",
+        2000000000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "50400000.5",
+        null
+      ]
+    ],
+    "basis": "KR-KRW-GROSS: Strict non-negative integer KRW salary parser (0..2,000,000,000, 0 decimal places, ungrouped, unsigned)"
+  },
+  "fields": {
+    "grossAmountField": {
+      "field": "grossAmountKrw",
+      "outputId": "totalInsurance",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "50400000",
+        388690
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-100",
+          null
+        ],
+        [
+          "2000000001",
+          null
+        ],
+        [
+          "50,400,000",
+          null
+        ],
+        [
+          "50400000.5",
+          null
+        ]
+      ],
+      "basis": "Gross salary in integer KRW (0..2,000,000,000, ungrouped)"
+    },
+    "mealAllowanceField": {
+      "field": "mealAllowanceKrw",
+      "outputId": "taxableMonthly",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "0",
+        4200000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000001",
+          null
+        ],
+        [
+          "200,000",
+          null
+        ]
+      ],
+      "basis": "Monthly non-taxable meal allowance in integer KRW (0..1,000,000, ungrouped)"
+    },
+    "dependentsField": {
+      "field": "dependents",
+      "outputId": "incomeTax",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "1",
+        193120
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "12",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Dependents count including taxpayer (integer 1..11)"
+    },
+    "childrenField": {
+      "field": "children",
+      "outputId": "incomeTax",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "0",
+        193120
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Children aged 8-20 count (integer 0..10)"
+    },
+    "payModeField": {
+      "field": "payMode",
+      "outputId": "grossMonthly",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "monthly",
+        50400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "weekly",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Pay period mode enum (annual / monthly)"
+    },
+    "withholdingRateField": {
+      "field": "withholdingRate",
+      "outputId": "incomeTax",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "80",
+        154490
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "90",
+          null
+        ],
+        [
+          "150",
+          null
+        ]
+      ],
+      "basis": "NTS withholding percentage enum (80 / 100 / 120)"
+    },
+    "ratePeriodField": {
+      "field": "ratePeriod",
+      "outputId": "pension",
+      "evaluationDate": "2026-07-01",
+      "valid": [
+        "2026-h1",
+        190000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2025",
+          null
+        ],
+        [
+          "2027",
+          null
+        ]
+      ],
+      "basis": "2026 statutory rate period enum (2026-h2 / 2026-h1)"
+    }
+  },
+  "boundaries": {
+    "pensionH2CapCliff": {
+      "field": "grossAmountKrw",
+      "outputId": "isPensionCapped",
+      "evaluationDate": "2026-07-01",
+      "before": [
+        "81479999",
+        false
+      ],
+      "at": [
+        "81480000",
+        false
+      ],
+      "after": [
+        "81480012",
+        true
+      ],
+      "basis": "2026 H2 National Pension cap at 6,590,000 monthly taxable (81,480,000/12 - 200,000 = 6,590,000 exact -> not exceeded; +12 annual = +1 monthly -> capped)"
+    },
+    "zeroTaxableCliff": {
+      "field": "grossAmountKrw",
+      "outputId": "totalInsurance",
+      "evaluationDate": "2026-07-01",
+      "before": [
+        "2399988",
+        0
+      ],
+      "at": [
+        "2400000",
+        0
+      ],
+      "after": [
+        "2400012",
+        30870
+      ],
+      "basis": "Non-taxable meal allowance cliff: 2,399,988/12 = 199,999 and 2,400,000/12 = 200,000 <= 200,000 meal -> 0 taxable -> 0 insurance; 2,400,012/12 = 200,001 -> 1 KRW taxable -> NP floor 19,470 + HI floor 10,080 + LTC 1,320 + EI 0 = 30,870"
+    }
+  }
+}
